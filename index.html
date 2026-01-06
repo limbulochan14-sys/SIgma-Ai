@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sigma AI | Elite Terminal Master</title>
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #010204; --card: #0a0d12; --border: #1a1f26; 
+            --up: #00ffaa; --down: #ff3b5c; --accent: #fcd535; --text: #f0f2f5; 
+        }
+        
+        body, html { margin: 0; padding: 0; height: 100vh; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; }
+
+        /* LANDING PAGE STYLES */
+        #landing-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #111827 0%, #010204 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+            z-index: 9999; transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1);
+            text-align: center; padding: 40px 20px; box-sizing: border-box; overflow-y: auto;
+        }
+
+        .hero-title { font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 800; margin-bottom: 5px; color: var(--accent); letter-spacing: -2px; }
+        
+        .disclaimer-box { 
+            background: rgba(255, 59, 92, 0.1); border: 1px solid var(--down); color: var(--down); 
+            padding: 15px; border-radius: 12px; font-size: 0.85rem; max-width: 600px; margin-bottom: 25px; font-weight: 600; 
+        }
+
+        .agree-container {
+            margin-bottom: 30px; display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; text-align: left; max-width: 500px;
+        }
+        .agree-container input { transform: scale(1.5); cursor: pointer; accent-color: var(--accent); }
+
+        .start-btn {
+            background: #333; color: #777; border: none; padding: 18px 60px;
+            font-size: 1.1rem; font-weight: 800; border-radius: 40px; cursor: not-allowed;
+            transition: all 0.3s ease; box-shadow: none; margin-bottom: 40px; width: 100%; max-width: 300px;
+        }
+        .start-btn.active { 
+            background: var(--accent); color: #000; cursor: pointer; 
+            box-shadow: 0 10px 30px rgba(252, 213, 53, 0.2); 
+        }
+        .start-btn.active:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(252, 213, 53, 0.4); }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 950px; width: 100%; margin-bottom: 50px;
+        }
+        .info-section { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 20px; padding: 25px; text-align: left; }
+        .info-section h3 { color: var(--accent); font-size: 1rem; margin-top: 0; border-bottom: 1px solid #222; padding-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+
+        .rule-item { margin-bottom: 15px; display: flex; gap: 12px; }
+        .rule-item b { color: var(--text); font-size: 0.9rem; display: block; }
+        .rule-item span { color: #888; font-size: 0.8rem; line-height: 1.4; }
+
+        .step-badge { background: var(--accent); color: #000; min-width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; margin-top: 2px; }
+
+        /* TERMINAL STYLES */
+        .main-terminal { display: flex; flex-direction: column; height: 100vh; visibility: hidden; }
+        .global-ticker { background: #000; border-bottom: 1px solid var(--border); min-height: 35px; display: flex; align-items: center; padding: 5px 20px; font-size: 0.7rem; font-weight: 700; overflow-x: auto; white-space: nowrap; }
+        
+        .app-wrapper { 
+            display: grid; 
+            grid-template-columns: 260px 1fr 360px; 
+            flex: 1; 
+            gap: 8px; 
+            padding: 8px; 
+            overflow: hidden; 
+        }
+        
+        .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; }
+        .coin-btn { padding: 14px 20px; margin: 4px 10px; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid transparent; }
+        .coin-btn.active { background: rgba(252, 213, 53, 0.1); border: 1px solid var(--accent); }
+        .price-display { font-size: 1.8rem; font-weight: 900; }
+        .sig-large { margin: 10px 20px; padding: 20px; border-radius: 12px; text-align: center; font-size: 1.5rem; font-weight: 900; border: 2px solid #222; }
+
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 1100px) {
+            .app-wrapper {
+                grid-template-columns: 220px 1fr;
+                grid-template-rows: 1fr 300px;
+            }
+            .panel:nth-child(3) { grid-column: span 2; }
+        }
+
+        @media (max-width: 768px) {
+            body, html { overflow: auto; height: auto; }
+            .main-terminal { height: auto; min-height: 100vh; }
+            .app-wrapper {
+                display: flex;
+                flex-direction: column;
+                height: auto;
+                overflow: visible;
+            }
+            .panel { height: 500px; flex-shrink: 0; margin-bottom: 10px; }
+            .panel:nth-child(1) { height: 300px; order: 2; } 
+            .panel:nth-child(2) { height: 450px; order: 1; } 
+            .panel:nth-child(3) { height: auto; min-height: 450px; order: 3; } 
+            
+            .hero-title { margin-top: 20px; }
+            .info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="landing-page">
+    <div class="hero-title">SIGMA TESTER</div>
+    
+    <div class="disclaimer-box">
+        ⚠️ DISCLAIMER: This AI is for entertainment only. Do not invest real money based on these signals.
+    </div>
+
+    <div class="info-grid">
+        <div class="info-section" style="border-color: var(--up);">
+            <h3>🚀 STEP-BY-STEP ENTRY</h3>
+            <div class="rule-item">
+                <div class="step-badge">1</div>
+                <div class="rule-text"><b>Signal Detection</b><span>Wait for the AI to show "BUY" or "SELL". Do not move yet.</span></div>
+            </div>
+            <div class="rule-item">
+                <div class="step-badge">2</div>
+                <div class="rule-text"><b>The 120s Stability Test</b><span>Observe the signal for 2 full minutes. If it flickers to "Neutral" once, reset your timer.</span></div>
+            </div>
+            <div class="rule-item">
+                <div class="step-badge">3</div>
+                <div class="rule-text"><b>Yellow Line Audit</b><span>Ensure price is ABOVE the Yellow Line for Buy or BELOW for Sell.</span></div>
+            </div>
+            <div class="rule-item">
+                <div class="step-badge">4</div>
+                <div class="rule-text"><b>Execution</b><span>Only if Step 2 and 3 are solid, consider the move as "Confirmed."</span></div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>💡 TIPS & TRICKS</h3>
+            <div class="rule-item">
+                <div class="rule-text"><b>Confidence Calibration</b><span>90%+ Confidence usually indicates a strong trend breakout. Below 75% indicates a "choppy" sideways market.</span></div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-text"><b>Volume Confirmation</b><span>AI works best when trading volume is high. Avoid signals during low-volume hours (e.g. late weekends).</span></div>
+            </div>
+            <div class="rule-item">
+                <div class="rule-text"><b>Aggressive Exit</b><span>If you are in profit and the signal changes to Neutral, exit. Don't wait for a Stop Loss to hit.</span></div>
+            </div>
+        </div>
+    </div>
+
+    <label class="agree-container">
+        <input type="checkbox" id="agree-check" onchange="toggleBtn()"> 
+        I have read and understand the rules, tricks, and safety disclaimer.
+    </label>
+    
+    <button id="start-btn" class="start-btn" onclick="startApp()">GET STARTED</button>
+</div>
+
+<div id="terminal-ui" class="main-terminal">
+    <div class="global-ticker">
+        <div style="display:flex; gap:20px;">
+            <div><span style="color:#666">MKT CAP:</span> $3.31T</div>
+            <div><span style="color:#666">24H VOL:</span> $142.5B</div>
+            <div><span style="color:#666">AI STATUS:</span> <span style="color:var(--up)">ACTIVE</span></div>
+        </div>
+    </div>
+
+    <div class="app-wrapper">
+        <div class="panel">
+            <div style="padding:20px; font-size:0.7rem; font-weight:800; color:#555;">MARKET SELECTION</div>
+            <div id="asset-list" style="overflow-y:auto; flex:1;"></div>
+            <div style="padding:20px; background:#000; border-top:1px solid var(--border)">
+                <div style="font-size:0.7rem; color:#666; margin-bottom:10px;">SESSION STATS</div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">Wins: <span id="win-count" style="color:var(--accent)">0</span></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">Losses: <span id="loss-count" style="color:var(--down)">0</span></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div style="padding:15px 25px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+                <div><b id="active-coin">BTC/USDT</b><div id="live-price" class="price-display" style="font-size: clamp(1.2rem, 5vw, 1.8rem);">$0.00</div></div>
+                <div style="text-align:right;"><span style="font-size:0.6rem; color:#666;">AI CONFIDENCE</span><div id="conf-level" style="color:var(--up); font-weight:800;">CALCULATING</div></div>
+            </div>
+            <div id="chart" style="flex:1; min-height: 250px;"></div>
+        </div>
+
+        <div class="panel">
+            <div style="padding:24px; border-bottom:1px solid var(--border);">
+                <div id="trend-tag" style="display:inline-block; padding:4px 12px; border-radius:20px; font-size:0.65rem; font-weight:800; background:var(--up); color:#000; margin-bottom:10px;">NEUTRAL</div>
+                <div style="font-size:0.75rem; color:#666;">EXPECTED MOVE</div>
+                <div id="target-pct" style="font-size:2.5rem; font-weight:900;">0.00%</div>
+                <div id="expected-price" style="font-size:0.9rem; font-weight:600; color:#888; margin-top: -5px;">TARGET: $0.00</div>
+            </div>
+            <div id="main-signal" class="sig-large">ANALYZING</div>
+            <div style="padding:20px; flex:1; overflow-y:auto; max-height: 300px;">
+                <div style="font-size:0.6rem; color:#666; margin-bottom:10px;">SIGNAL HISTORY</div>
+                <div id="history-log"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let chart, candles, maSeries, current = 'BTCUSDT', ws, tpLine, slLine;
+    let wins = 0, losses = 0, activePrediction = null;
+    const ASSETS = ['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','LINKUSDT','AVAXUSDT'];
+
+    function toggleBtn() {
+        const checked = document.getElementById('agree-check').checked;
+        const btn = document.getElementById('start-btn');
+        if(checked) btn.classList.add('active'); else btn.classList.remove('active');
+    }
+
+    function startApp() {
+        if(!document.getElementById('agree-check').checked) return;
+        document.getElementById('landing-page').style.transform = 'translateY(-100%)';
+        document.getElementById('terminal-ui').style.visibility = 'visible';
+        initChart(); swap('BTCUSDT');
+    }
+
+    function initChart() {
+        const el = document.getElementById('chart');
+        chart = LightweightCharts.createChart(el, {
+            layout: { background: { color: 'transparent' }, textColor: '#707a8a' },
+            grid: { vertLines: { color: '#161b22' }, horzLines: { color: '#161b22' } },
+            timeScale: { borderColor: '#1d232c', timeVisible: true }
+        });
+        candles = chart.addCandlestickSeries({ upColor: '#00ffaa', downColor: '#ff3b5c', borderVisible: false, wickUpColor: '#00ffaa', wickDownColor: '#ff3b5c' });
+        maSeries = chart.addLineSeries({ color: 'rgba(252, 213, 53, 0.8)', lineWidth: 2 });
+        tpLine = candles.createPriceLine({ price: 0, color: '#00ffaa', lineWidth: 2, lineStyle: 2, title: 'TARGET' });
+        slLine = candles.createPriceLine({ price: 0, color: '#ff3b5c', lineWidth: 2, lineStyle: 2, title: 'SAFETY' });
+        
+        const resizeChart = () => {
+            chart.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+        };
+        new ResizeObserver(resizeChart).observe(el);
+    }
+
+    async function swap(symbol) {
+        if(ws) ws.close();
+        current = symbol; activePrediction = null;
+        document.getElementById('active-coin').innerText = symbol.replace('USDT', '/USDT');
+        const kResp = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=1h&limit=150`);
+        const kData = await kResp.json();
+        const processed = kData.map(d => ({ time: d[0]/1000, open: parseFloat(d[1]), high: parseFloat(d[2]), low: parseFloat(d[3]), close: parseFloat(d[4]) }));
+        const maData = processed.map((d, i) => {
+            if (i < 20) return { time: d.time };
+            return { time: d.time, value: processed.slice(i-20, i).reduce((s, v) => s + v.close, 0) / 20 };
+        });
+        candles.setData(processed);
+        maSeries.setData(maData);
+        chart.timeScale().fitContent();
+        renderAssets();
+        startLiveStream(symbol, maData[maData.length-1].value);
+    }
+
+    function renderAssets() {
+        document.getElementById('asset-list').innerHTML = ASSETS.map(s => 
+            `<div class="coin-btn ${s === current ? 'active' : ''}" onclick="swap('${s}')"><b>${s.replace('USDT','')}</b><span>USDT</span></div>`
+        ).join('');
+    }
+
+    function startLiveStream(s, lastMA) {
+        ws = new WebSocket(`wss://stream.binance.com:9443/ws/${s.toLowerCase()}@kline_1m`);
+        ws.onmessage = (e) => {
+            const k = JSON.parse(e.data).k;
+            const price = parseFloat(k.c);
+            document.getElementById('live-price').innerText = `$${price.toLocaleString()}`;
+            candles.update({ time: k.t/1000, open: parseFloat(k.o), high: parseFloat(k.h), low: parseFloat(k.l), close: price });
+            if (!activePrediction) activePrediction = runAI(price, lastMA); else checkTrade(price);
+        };
+    }
+
+    function runAI(price, ma) {
+        const isLong = price > ma;
+        const confidence = Math.floor(Math.random() * 20) + 75;
+        const movePct = (Math.random() * 0.3 + 0.1).toFixed(2);
+        
+        const targetPrice = isLong ? price * (1 + movePct/100) : price * (1 - movePct/100);
+        const stopPrice = isLong ? price * (1 - movePct/100) : price * (1 + movePct/100);
+
+        document.getElementById('conf-level').innerText = confidence + "%";
+        document.getElementById('trend-tag').innerText = isLong ? "BULLISH" : "BEARISH";
+        document.getElementById('trend-tag').style.background = isLong ? "var(--up)" : "var(--down)";
+        
+        document.getElementById('target-pct').innerText = (isLong ? "+" : "-") + movePct + "%";
+        document.getElementById('target-pct').style.color = isLong ? "var(--up)" : "var(--down)";
+        
+        document.getElementById('expected-price').innerText = `TARGET: $${targetPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        
+        document.getElementById('main-signal').innerText = isLong ? "BUY / LONG" : "SELL / SHORT";
+        document.getElementById('main-signal').style.borderColor = isLong ? "var(--up)" : "var(--down)";
+        
+        tpLine.applyOptions({ price: targetPrice });
+        slLine.applyOptions({ price: stopPrice });
+        
+        return { type: isLong ? 'LONG' : 'SHORT', tp: targetPrice, sl: stopPrice };
+    }
+
+    function checkTrade(p) {
+        if (!activePrediction) return;
+        let win = (activePrediction.type === 'LONG' && p >= activePrediction.tp) || (activePrediction.type === 'SHORT' && p <= activePrediction.tp);
+        let loss = (activePrediction.type === 'LONG' && p <= activePrediction.sl) || (activePrediction.type === 'SHORT' && p >= activePrediction.sl);
+        if (win || loss) {
+            if (win) wins++; else losses++;
+            const log = document.getElementById('history-log');
+            log.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:0.7rem; padding:5px 0; border-bottom:1px solid #111;"><span>${current}</span><span style="color:${win?'var(--up)':'var(--down)'}">${win?'WIN':'LOSS'}</span></div>` + log.innerHTML;
+            document.getElementById('win-count').innerText = wins;
+            document.getElementById('loss-count').innerText = losses;
+            activePrediction = null;
+        }
+    }
+</script>
+</body>
+</html>
